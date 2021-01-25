@@ -18,3 +18,48 @@ As of July 25, 2020, the state of the LibPSn00b CD-ROM library is as follows:
 |STR Data Streaming|Not yet implemented, but possible with own implementation).|
 |Multi-session Support|Fully Working (not automatic, see CdLoadSession)|
 
+## Structures
+### CdlATV
+CD-ROM attenuation parameters
+|Library|Header File|Original|Introduced|Documentation Date|
+|---|---|---|---|---|
+|libpsxcd.a|psxcd.h|No|R45|12/18/2019|
+
+**Structure**
+
+```
+typedef struct CdlATV
+{
+    u_char    val0;    CD to SPU L-to-L volume
+    u_char    val1;    CD to SPU L-to-R volume
+    u_char    val2;    CD to SPU R-to-R volume
+    u_char    val3;    CD to SPU R-to-L volume
+} CdlATV;
+```
+***Explanation***
+This structure specifies parameters for the CD-ROM attenuation. Values must be of range 0 to 127.
+
+The CD-ROM attenuation can be used to set the CD-ROM audio output to mono (0x40, 0x40, 0x40, 0x40) or reversed stereo (0x00, 0x80, 0x00, 0x80). It can also be used to play one of two stereo channels to both speakers.
+
+The CD-ROM attenuation affects CD-DA and CD-XA audio.
+
+***See also***
+
+CdMix
+
+### CdlDIR
+### CdlFILE
+### CdlFILTER
+### CdlLOC
+
+## Functions
+
+### CdAutoPauseCallback
+### CdCloseDir
+### CdControl
+### CdControlB
+### CdControlF
+### CdGetToc
+### CdGetSector
+### CdMode
+### CdMix
