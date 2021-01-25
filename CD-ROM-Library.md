@@ -113,6 +113,7 @@ typedef struct CdlFILTER
 ```
 
 ***Explanation***
+
 This structure is used to specify stream filter parameters for CD-ROM XA audio streaming using the CdlSetfilter command. This only affects CD-ROM XA audio streaming.
 
 CD-ROM XA audio is normally comprised of up to 8 or more ADPCM compressed audio streams interleaved into one continuous stream of data. The data stream is normally read at 2x speed but only one of eight XA audio streams can be played at a time. The XA stream to play is specified by the CdlSetfilter command and this struct.
