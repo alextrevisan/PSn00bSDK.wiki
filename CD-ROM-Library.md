@@ -47,6 +47,22 @@ The CD-ROM attenuation affects CD-DA and CD-XA audio.
 [CdMix](https://github.com/alextrevisan/PSn00bSDK/wiki/CD-ROM-Library#cdmix)
 
 ### CdlDIR
+CD-ROM directory query context handle
+|Library|Header File|Original|Introduced|Documentation Date|
+|---|---|---|---|---|
+|libpsxcd.a|psxcd.h|Yes|R56|02/28/2020|
+
+***Structure***
+
+```typedef void* CdlDIR;```
+
+***Explanation***
+Used to store a directory context created by CdOpenDir(). An open context can then be used with CdReadDir() and closed with CdCloseDir().
+
+***See Also***
+CdOpenDir
+
+
 ### CdlFILE
 ### CdlFILTER
 ### CdlLOC
