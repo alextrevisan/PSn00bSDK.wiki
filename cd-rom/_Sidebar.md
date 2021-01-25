@@ -2,7 +2,7 @@
 *   [Library Status](#library-status)
 *   [Structures](#structures)
     *   [CdlATV](#cdlatv)
-    *   [CdlDIR]##cdldir)
+    *   [CdlDIR]#cdldir)
     *   [CdlFILE](#cdlfile)
     *   [CdlLOC](#cdlloc)
 *   [Functions](#functions)
