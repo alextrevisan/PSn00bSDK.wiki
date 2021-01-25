@@ -238,18 +238,31 @@ Commands that are blocking require the use of **CdSync()** to wait for the comma
 
 **CD-ROM Control Commands:**
 
-| Command     | Value | Parameter | Blocking | Description                                                  |
-| ----------- | ----- | --------- | -------- | ------------------------------------------------------------ |
-| CdlNop      | 0x01  | -         | No       | Also known as Getstat. Normally used to query the CD-ROM status, which is retrieved using CdStatus(). |
-| CdlSetloc   | 0x02  | CdlLOC    | No       | Sets the seek target location, but does not perform a seek. Actual seeking begins upon issuing CdlSeekL, CdlSeekP, CdlPlay, CdlReadN and CdlReadS commands. |
-| CdlPlay     | 0x03  | u_char    | No       | Begins CD Audio playback. CD-ROM mode must be set with CdlModeDA and CdlSetMode flags to work properly. CdlModeAP flag enables automatic pause at end of track. Parameter specifies an optional track number to play (Note: some emulators do not support the track parameter). |
-| CdlForward  | 0x04  | -         | No       | Fast forward (CD Audio only), issue CdlPlay to stop fast forward. |
-| CdlBackward | 0x05  | -         | No       | Begin reading data sectors. Used in conjunction with CdReadCallback(). |
-| CdlStandby  | 0x07  | -         | Yes      | Also known as MotorOn, starts CD motor and remains idle.     |
-| CdlStop     | 0x08  | -         | Yes      | Stops playback and the disc itself.                          |
-| CdlPause    | 0x09  | -         | Yes      | Stops playback or data reading, but leaves the disc on standby. |
-| CdlInit     | 0x0A  | -         | Yes      | Initialize the CD-ROM controller.                            |
-| CdlMute     | 0x0B  | -         | No       | Mutes CD audio (both DA and XA).                             |
+| Command              | Value | Parameter | Blocking | Description                                                  |
+| -------------------- | ----- | --------- | -------- | ------------------------------------------------------------ |
+| CdlNop               | 0x01  | -         | No       | Also known as Getstat. Normally used to query the CD-ROM status, which is retrieved using CdStatus(). |
+| CdlSetloc            | 0x02  | CdlLOC    | No       | Sets the seek target location, but does not perform a seek. Actual seeking begins upon issuing CdlSeekL, CdlSeekP, CdlPlay, CdlReadN and CdlReadS commands. |
+| CdlPlay              | 0x03  | u_char    | No       | Begins CD Audio playback. CD-ROM mode must be set with CdlModeDA and CdlSetMode flags to work properly. CdlModeAP flag enables automatic pause at end of track. Parameter specifies an optional track number to play (Note: some emulators do not support the track parameter). |
+| CdlForward           | 0x04  | -         | No       | Fast forward (CD Audio only), issue CdlPlay to stop fast forward. |
+| CdlBackward          | 0x05  | -         | No       | Begin reading data sectors. Used in conjunction with CdReadCallback(). |
+| CdlStandby           | 0x07  | -         | Yes      | Also known as MotorOn, starts CD motor and remains idle.     |
+| CdlStop              | 0x08  | -         | Yes      | Stops playback and the disc itself.                          |
+| CdlPause             | 0x09  | -         | Yes      | Stops playback or data reading, but leaves the disc on standby. |
+| CdlInit              | 0x0A  | -         | Yes      | Initialize the CD-ROM controller.                            |
+| CdlMute              | 0x0B  | -         | No       | Mutes CD audio (both DA and XA).                             |
+| CdlDemute            | 0x0C  | -         | No       | Unmutes CD audio (both DA and XA).                           |
+| CdlSetfilter         | 0x0D  | CdlFILTER | No       | Set XA audio filter.                                         |
+| CdlSetmode           | 0x0E  | u_char    | No       | Set CD-ROM mode.                                             |
+| CdlGetparam          | 0x0F  | -         | No       | Returns current CD-ROM mode and file/channel filter settings. |
+| CdlGetlocL           | 0x10  | -         | No       | Returns current logical CD position, mode and XA filter parameters. |
+| CdlGetlocP           | 0x11  | -         | No       | Returns current physical CD position (using SubQ location data). |
+| CdlSetsession (orig) | 0x12  | u_char    | Yes      | Seek to specified session on a multi-session disc.           |
+| CdlGetTN             | 0x13  | -         | No       | Get CD-ROM track count.                                      |
+| CdlGetTD             | 0x14  | u_char    | No       | Get specified track position.                                |
+| CdlSeekL             | 0x15  | -         | Yes      | Logical seek to target position, set by last CdlSetloc command. |
+| CdlSeekP             | 0x16  | -         | Yes      | Physical seek to target position, set by last CdlSetloc command. |
+| CdlTest (orig)       | 0x19  | varies    | Yes      | Special test command not disclosed to official developers (see nocash documents for more info). |
+| CdlReadS             | 0x1B  | CdlLOC    | No       | Begin reading data sectors without pausing for error correction. |
 
 
 
