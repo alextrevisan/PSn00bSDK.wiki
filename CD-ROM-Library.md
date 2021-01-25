@@ -77,7 +77,50 @@ File entry structure
 | Library | Header File | Original | Introduced | Documentation Date |
 | --- | --- | --- | --- | --- |
 | libpsxcd.a | psxcd.h | No | R45 | 12/18/2019 |
+
+***Structure***
+```C
+typedef struct CdlFILE
+{
+    CdlLOC    loc;    CD-ROM position coordinates of file
+    u_int    size;    Size of file in bytes
+    char    name[16];    File name
+} CdlFILE;
+```
+
+***Explanation***
+Used to store basic information of a file such as logical block location and size. Currently, CdSearchFile() is the only function that uses this struct but it will be used in directory listing functions that may be implemented in the future.
+
+***See also***
+[CdSearchFile](#cdsearchfile)
+
 ### CdlFILTER
+
+Structure used to set CD-ROM XA filter
+
+| Library | Header File | Original | Introduced | Documentation Date |
+| --- | --- | --- | --- | --- |
+| libpsxcd.a | psxcd.h | No | R45 | 12/19/2019 |
+
+***Structure***
+```C
+typedef struct CdlFILTER
+{
+    u_char    file;    File number to fetch (usually 1)
+    u_char    chan;    Channel number (0 through 7)
+    u_short    pad;    Padding
+} CdlFILTER;
+```
+
+***Explanation***
+This structure is used to specify stream filter parameters for CD-ROM XA audio streaming using the CdlSetfilter command. This only affects CD-ROM XA audio streaming.
+
+CD-ROM XA audio is normally comprised of up to 8 or more ADPCM compressed audio streams interleaved into one continuous stream of data. The data stream is normally read at 2x speed but only one of eight XA audio streams can be played at a time. The XA stream to play is specified by the CdlSetfilter command and this struct.
+
+The CD-ROM XA filter can be changed during CD-ROM XA audio playback with zero audio interruption. This can be used to achieve dynamic music effects by switching to alternate versions of a theme to fit specific scenes seamlessly.
+
+***See also***
+[CdControl](#cdcontrol)
 
 ### CdlLOC
 
