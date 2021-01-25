@@ -70,7 +70,7 @@ _**Explanation**_
 Used to store a directory context created by CdOpenDir(). An open context can then be used with CdReadDir() and closed with CdCloseDir().
 
 _**See Also**_  
-CdOpenDir
+[CdOpenDir](#cdopendir)
 
 ### CdlFILE
 
