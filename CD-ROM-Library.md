@@ -27,7 +27,7 @@ CD-ROM attenuation parameters
 
 **Structure**
 
-```
+```C
 typedef struct CdlATV
 {
     u_char    val0;    CD to SPU L-to-L volume
@@ -54,7 +54,9 @@ CD-ROM directory query context handle
 
 ***Structure***
 
-```typedef void* CdlDIR;```
+``` C
+typedef void* CdlDIR;
+```
 
 ***Explanation***
 Used to store a directory context created by CdOpenDir(). An open context can then be used with CdReadDir() and closed with CdCloseDir().
