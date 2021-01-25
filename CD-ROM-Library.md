@@ -44,8 +44,7 @@ The CD-ROM attenuation can be used to set the CD-ROM audio output to mono (0x40,
 The CD-ROM attenuation affects CD-DA and CD-XA audio.
 
 ***See also***
-
-CdMix
+[CdMix](https://github.com/alextrevisan/PSn00bSDK/wiki/CD-ROM-Library#cdmix)
 
 ### CdlDIR
 ### CdlFILE
