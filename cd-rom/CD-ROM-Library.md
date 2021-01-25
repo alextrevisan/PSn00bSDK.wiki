@@ -56,8 +56,8 @@ _**See also**_
 ### CdlDIR
 
 CD-ROM directory query context handle  
-|Library|Header File|Original|Introduced|Documentation Date|  
-|---|---|---|---|---|  
+|Library|Header File|Original|Introduced|Documentation Date|
+|---|---|---|---|---|
 |libpsxcd.a|psxcd.h|Yes|R56|02/28/2020|
 
 _**Structure**_
@@ -125,13 +125,133 @@ The CD-ROM XA filter can be changed during CD-ROM XA audio playback with zero au
 
 ### CdlLOC
 
+CD-ROM positional coordinates
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+***Structure***
+
+```c
+typedef struct CdlLOC
+{
+    u_char    minute;    Minutes (BCD)
+    u_char    second;    Seconds (BCD)
+    u_char    sector;    Sector or frame (BCD)
+    u_char    track;    Track number (not used)
+} CdlLOC;
+```
+
+***Explanation***
+
+This structure is used to specify CD-ROM positional coordinates for **CdlSetloc**, **CdlReadN** and **CdlReadS** CD-ROM commands. Use **CdIntToPos()** to set parameters from a logical sector number.
+
+***See also***
+
+[CdIntToPos](#cdinttopos) [CdControl](#cdcontrol) 
+
+
 ## Functions
 
 ### CdAutoPauseCallback
 
+Sets a callback function for auto pause
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+***Syntax***
+
+```c
+long *CdAutoPauseCallback(
+    void(*func)())    Callback function
+```
+
+***Explanation***
+
+The callback function specified in *func* * is executed when an auto pause interrupt occurs when the current CD-ROM mode is set with **CdlModeAP**. Auto pause interrupt occurs when CD Audio playback reaches the end of the audio track. Specifying 0 disables the callback.
+
+This can be used to easily loop CD audio automatically without requiring any intervention in your software loop.
+
+***Returns***
+
+Pointer to the last callback function set.  Zero if no callback was set previously.
+
+**See Also**
+
+[**CdControl**](#cdcontrol)
+
 ### CdCloseDir
 
+Closes a directory context created by **CdOpenDir()**.
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R56        | 02/28/2020         |
+
+*libpsxcd*  *psxcd.h*  *Yes*  *R56*  *02/28/2020*
+
+**Syntax**
+
+```c
+void CdCloseDir(
+
+  CdlDIR *dir)  Directory context
+```
+
+**Explanation**
+
+Closes a directory query context created by **CdOpenDir()**.
+
+Behavior is undefined when closing a previously closed directory context.
+
+**See also**
+
+[**CdOpenDir**](#cdopendir)
+
 ### CdControl
+
+Issues a control command to the CD-ROM controller
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdControl(
+    u_char    com,    Command value
+    u_char    *param,    Command parameters
+    u_char    *result)    Pointer of buffer to store result
+```
+
+**Description**
+
+Sends a CD-ROM command specified by *com* to the CD-ROM controller, waits for an acknowledge interrupt (very fast) then returns. It will also issue parameters from *param* to the CD-ROM controller if the command accepts parameters. Response data from the CD-ROM controller is stored to *result* on commands that produce response data.
+
+Because this function waits for an acknowledge interrupt from the CD-ROM controller, this function should not be used in a callback. Instead, use **CdControlF()**.
+
+Commands that are blocking require the use of **CdSync()** to wait for the command to fully complete.
+
+**CD-ROM Control Commands:**
+
+| Command     | Value | Parameter | Blocking | Description                                                  |
+| ----------- | ----- | --------- | -------- | ------------------------------------------------------------ |
+| CdlNop      | 0x01  | -         | No       | Also known as Getstat. Normally used to query the CD-ROM status, which is retrieved using CdStatus(). |
+| CdlSetloc   | 0x02  | CdlLOC    | No       | Sets the seek target location, but does not perform a seek. Actual seeking begins upon issuing CdlSeekL, CdlSeekP, CdlPlay, CdlReadN and CdlReadS commands. |
+| CdlPlay     | 0x03  | u_char    | No       | Begins CD Audio playback. CD-ROM mode must be set with CdlModeDA and CdlSetMode flags to work properly. CdlModeAP flag enables automatic pause at end of track. Parameter specifies an optional track number to play (Note: some emulators do not support the track parameter). |
+| CdlForward  | 0x04  | -         | No       | Fast forward (CD Audio only), issue CdlPlay to stop fast forward. |
+| CdlBackward | 0x05  | -         | No       | Begin reading data sectors. Used in conjunction with CdReadCallback(). |
+| CdlStandby  | 0x07  | -         | Yes      | Also known as MotorOn, starts CD motor and remains idle.     |
+| CdlStop     | 0x08  | -         | Yes      | Stops playback and the disc itself.                          |
+| CdlPause    | 0x09  | -         | Yes      | Stops playback or data reading, but leaves the disc on standby. |
+| CdlInit     | 0x0A  | -         | Yes      | Initialize the CD-ROM controller.                            |
+| CdlMute     | 0x0B  | -         | No       | Mutes CD audio (both DA and XA).                             |
+
+
 
 ### CdControlB
 
