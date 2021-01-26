@@ -6,3 +6,4 @@
     *   [CdlFILE](#cdlfile)
     *   [CdlLOC](#cdlloc)
 *   [Functions](#functions)
+    *   [CdAutoPauseCallback](#CdAutoPauseCallback)
