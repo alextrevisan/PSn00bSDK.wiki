@@ -78,7 +78,8 @@ File entry structure
 | --- | --- | --- | --- | --- |
 | libpsxcd.a | psxcd.h | No | R45 | 12/18/2019 |
 
-***Structure***
+**Structure**
+
 ```C
 typedef struct CdlFILE
 {
@@ -88,10 +89,10 @@ typedef struct CdlFILE
 } CdlFILE;
 ```
 
-***Explanation***
+**Explanation**
 Used to store basic information of a file such as logical block location and size. Currently, CdSearchFile() is the only function that uses this struct but it will be used in directory listing functions that may be implemented in the future.
 
-***See also***
+**See also**
 [CdSearchFile](#cdsearchfile)
 
 ### CdlFILTER
@@ -102,7 +103,8 @@ Structure used to set CD-ROM XA filter
 | --- | --- | --- | --- | --- |
 | libpsxcd.a | psxcd.h | No | R45 | 12/19/2019 |
 
-***Structure***
+**Structure**
+
 ```C
 typedef struct CdlFILTER
 {
@@ -112,7 +114,7 @@ typedef struct CdlFILTER
 } CdlFILTER;
 ```
 
-***Explanation***
+**Explanation**
 
 This structure is used to specify stream filter parameters for CD-ROM XA audio streaming using the CdlSetfilter command. This only affects CD-ROM XA audio streaming.
 
@@ -120,7 +122,7 @@ CD-ROM XA audio is normally comprised of up to 8 or more ADPCM compressed audio 
 
 The CD-ROM XA filter can be changed during CD-ROM XA audio playback with zero audio interruption. This can be used to achieve dynamic music effects by switching to alternate versions of a theme to fit specific scenes seamlessly.
 
-***See also***
+**See also**
 [CdControl](#cdcontrol)
 
 ### CdlLOC
@@ -131,7 +133,7 @@ CD-ROM positional coordinates
 | ---------- | ----------- | -------- | ---------- | ------------------ |
 | libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
 
-***Structure***
+**Structure**
 
 ```c
 typedef struct CdlLOC
@@ -143,11 +145,11 @@ typedef struct CdlLOC
 } CdlLOC;
 ```
 
-***Explanation***
+**Explanation**
 
 This structure is used to specify CD-ROM positional coordinates for **CdlSetloc**, **CdlReadN** and **CdlReadS** CD-ROM commands. Use **CdIntToPos()** to set parameters from a logical sector number.
 
-***See also***
+**See also**
 
 [CdIntToPos](#cdinttopos) [CdControl](#cdcontrol) 
 
@@ -162,20 +164,20 @@ Sets a callback function for auto pause
 | ---------- | ----------- | -------- | ---------- | ------------------ |
 | libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
 
-***Syntax***
+**Syntax**
 
 ```c
 long *CdAutoPauseCallback(
     void(*func)())    Callback function
 ```
 
-***Explanation***
+**Explanation**
 
 The callback function specified in *func* * is executed when an auto pause interrupt occurs when the current CD-ROM mode is set with **CdlModeAP**. Auto pause interrupt occurs when CD Audio playback reaches the end of the audio track. Specifying 0 disables the callback.
 
 This can be used to easily loop CD audio automatically without requiring any intervention in your software loop.
 
-***Returns***
+**Returns**
 
 Pointer to the last callback function set.  Zero if no callback was set previously.
 
@@ -264,17 +266,164 @@ Commands that are blocking require the use of **CdSync()** to wait for the comma
 | CdlTest (orig)       | 0x19  | varies    | Yes      | Special test command not disclosed to official developers (see nocash documents for more info). |
 | CdlReadS             | 0x1B  | CdlLOC    | No       | Begin reading data sectors without pausing for error correction. |
 
+**CD-ROM Return Values:**
 
+| Command     | 0     | 1     | 2      | 3    | 4     | 5       | 6    | 7      |
+| ----------- | ----- | ----- | ------ | ---- | ----- | ------- | ---- | ------ |
+| CdlGetparam |       | stat  | mode   | 0    | file  | channel | -    | -      |
+| CdlGetlocL  | amin  | asec  | aframe | mode | file  | channel | sm   | ci     |
+| CdlGetlocP  | track | index | min    | sec  | frame | amin    | asec | aframe |
+| CdlGetTN    | stat  | first | last   | -    | -     | -       | -    | -      |
+| CdlGetTD    | stat  | min   | sec    | -    | -     | -       | -    | -      |
+
+**Note:** Values are in BCD format.
+
+**Returns**
+
+1 if the command was issued successfully. Otherwise 0 if a previously issued command has not yet finished processing.
+
+**See also**
+[CdSync](#cdsync) [CdControlF](#cdcontrolf) [btoi](#btoi ) [itob](itob)
 
 ### CdControlB
 
+Issues a CD-ROM command to the CD-ROM controller (non-blocking)
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdControlB(
+    u_char    com,    Command value
+    u_char    *param,    Command parameters
+    u_char    *result)    Pointer of buffer to store result
+```
+
+**Explanation**
+
+This function works just like **CdControl()**, but blocks on blocking commands until said blocking command has completed.
+
+Because this function waits for an acknowledge interrupt from the CD-ROM controller, this function should not be used in a callback. Use **CdControlF()** instead.
+
+**See also**
+
+[**CdControl**](#cdcontrol) [**CdControlF**](#cdcontrolf)
+
 ### CdControlF
+
+Issues a CD-ROM command to the CD-ROM controller (does not block)
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdControlF(
+    u_char    com,    Command value
+    u_char    *param)    Command parameters
+```
+
+**Explanation**
+
+This function works more or less the same as **CdControl()** but it does not block even for the acknowledge interrupt from the CD-ROM controller. Since this function is non-blocking it can be used in a callback function.
+
+When using this function in a callback, a maximum of two commands can be issued at once and only the first command can have parameters. This is because the CD-ROM controller can only queue up to two commands and the parameter FIFO is not cleared until the last command is acknowledged. But waiting for acknowledgment in a callback is not possible.
+
+**See also**
+
+[**CdControl**](#cdcontrol)
 
 ### CdGetToc
 
+Get CD-ROM TOC information
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdGetToc(
+    CdlLOC    *toc)    Pointer to an array of CdlLOC entries
+```
+
+**Explanation**
+
+Retrieves the track entries from a CD’s table of contents (TOC). The function can return up to 99 track entries, which is the maximum number of audio tracks the CD standard supports.
+
+This function only retrieve the minutes and seconds of an audio track’s position as the CD-ROM controller only returns the minutes and seconds of a track, which may result in the end of the previous track being played instead of the intended track to be played. This can be remedied by having a 2 second pregap on each audio track on your disc.
+
+**Returns**
+
+Number of tracks on the disc, zero on error.
+
+**See also**
+
+[**CdControl**](#cdcontrol)
+
 ### CdGetSector
 
+Get data from the CD-ROM sector buffered
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdGetSector(
+    void    *madr,    Pointer to store sector data to
+    int    size)    Number of bytes to retrieve
+```
+
+**Explanation**
+
+Reads sector data pending in the CD-ROM sector buffer and stores it to **madr*. Uses DMA to transfer the sector data at high speed and blocks briefly until said transfer completes.
+
+This function is meant to be called from a callback function set using CdReadyCallback(), to fetch read sectors from the CD-ROM sector buffer.
+
+**Work in progress**
+
+*size* must be 2048 bytes or longer depending on the read mode. If less than the desired sector size is read a dummy read must be performed to clear the sector buffer before the next sector is read.
+
+**Returns**
+
+Always 1.
+
+**See also**
+
+[**CdReadyCallback**](#cdreadycallback)
+
 ### CdMode
+
+Gets the last CD-ROM mode
+
+| Library    | Header File | Original | Introduced | Documentation Date |
+| ---------- | ----------- | -------- | ---------- | ------------------ |
+| libpsxcd.a | psxcd.h     | No       | R45        | 12/19/2019         |
+
+**Syntax**
+
+```c
+int CdMode(void)
+```
+
+**Explanation**
+
+Returns the CD-ROM mode last set when issuing a **CdlSetmode** command. The function returns instantly as it merely returns a value stored in an internal variable.
+
+Since the value is simply a copy of what was specified from the last **CdlSetmode** command, the mode value may become inaccurate if **CdlInit** or other commands that affect the CD-ROM mode have been issued previously.
+
+**Returns**
+
+Last CD-ROM mode value.
 
 ### CdMix
 
